@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f1a">
+  <meta name="description" content="色を組み合わせて自分だけのパレットを作成・共有できるWebアプリ">
+  <title>パレットプレイ | palette-play</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;" aria-hidden="true">
+  <filter id="deuteranopia">
+    <feColorMatrix type="matrix" values="
+      0.625 0.375 0 0 0
+      0.7   0.3   0 0 0
+      0     0.3   0.7 0 0
+      0     0     0   1 0"/>
+  </filter>
+  <filter id="protanopia">
+    <feColorMatrix type="matrix" values="
+      0.567 0.433 0 0 0
+      0.558 0.442 0 0 0
+      0     0.242 0.758 0 0
+      0     0     0     1 0"/>
+  </filter>
+  <filter id="tritanopia">
+    <feColorMatrix type="matrix" values="
+      0.95 0.05 0 0 0
+      0    0.433 0.567 0 0
+      0    0.475 0.525 0 0
+      0    0     0     1 0"/>
+  </filter>
+</svg>
+
+<div class="container">
+  <header>
+    <h1>🎨 パレットプレイ</h1>
+    <p>色を混ぜて、遊んで、共有しよう</p>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-palette">🎨 Palette</button>
+    <button class="tab-btn" data-tab="tab-gradient">🌈 Gradient</button>
+    <button class="tab-btn" data-tab="tab-sim">👁️ Simulator</button>
+    <button class="tab-btn" data-tab="tab-saved">💾 Saved</button>
+  </div>
+
+  <!-- Tab: Palette -->
+  <div id="tab-palette" class="tab-content active">
+    <div class="panel">
+      <h2>Color Wheel</h2>
+      <div class="wheel-wrap">
+        <canvas id="hueWheel" width="560" height="560"></canvas>
+        <div class="selected-color">
+          <div class="swatch" id="baseColorSwatch"></div>
+          <span class="hex" id="baseColorHex">#f093fb</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Palette</h2>
+      <div class="palette-controls">
+        <label for="paletteType">Type:</label>
+        <select id="paletteType">
+          <option value="analogous">Analogous</option>
+          <option value="monochromatic">Monochromatic</option>
+          <option value="complementary">Complementary</option>
+          <option value="triadic">Triadic</option>
+          <option value="split-complementary">Split Complementary</option>
+          <option value="tetradic">Tetradic</option>
+        </select>
+        <label for="paletteNameInput">Name:</label>
+        <input type="text" id="paletteNameInput" placeholder="Palette name" value="My Palette">
+      </div>
+      <div class="palette-swatches" id="paletteSwatches"></div>
+      <div class="palette-actions">
+        <button class="btn" id="savePaletteBtn">💾 Save Palette</button>
+        <button class="btn btn-outline" id="shareBtn">🔗 Share URL</button>
+        <button class="btn btn-outline" id="exportImgBtn">🖼️ Export PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Gradient -->
+  <div id="tab-gradient" class="tab-content">
+    <div class="panel">
+      <h2>Gradient Tool</h2>
+      <div class="gradient-controls">
+        <label>Color 1:</label>
+        <input type="color" id="gradColor1" value="#f093fb">
+        <label>Color 2:</label>
+        <input type="color" id="gradColor2" value="#4facfe">
+        <label>Steps:</label>
+        <input type="range" id="gradStepsInput" min="2" max="20" value="8">
+        <span id="gradStepsLabel">8</span>
+      </div>
+      <div class="gradient-preview" id="gradientPreview"></div>
+      <h3>Step Colors</h3>
+      <div class="gradient-steps" id="gradientSteps"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Color Blind Simulator -->
+  <div id="tab-sim" class="tab-content">
+    <div class="panel">
+      <h2>Color Blindness Simulator</h2>
+      <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:12px;">
+        See how your palette appears to people with different types of color vision deficiency.
+      </p>
+      <div class="sim-controls">
+        <button class="sim-btn" data-sim="deuteranopia">🔴 Deuteranopia</button>
+        <button class="sim-btn" data-sim="protanopia">🟠 Protanopia</button>
+        <button class="sim-btn" data-sim="tritanopia">🔵 Tritanopia</button>
+      </div>
+      <div class="sim-preview" id="simPreview">
+        <div style="font-size:.9rem;color:var(--text-dim);">Click a simulation mode above to preview</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Saved -->
+  <div id="tab-saved" class="tab-content">
+    <div class="panel">
+      <h2>Saved Palettes</h2>
+      <div id="savedPalettes">
+        <p style="color:var(--text-dim);font-size:.9rem;">No saved palettes yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share URL display -->
+  <div class="panel" style="display:none;" aria-hidden="true">
+    <h2>Share</h2>
+    <div class="share-area">
+      <input type="text" id="shareUrlInput" readonly placeholder="Share URL will appear here">
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
